@@ -1,5 +1,10 @@
 import Image from "next/image";
-import { services, industries, projects } from "@/content/site";
+import {
+  services,
+  industries,
+  serviceBySlug,
+  projectBySlug,
+} from "@/content/site";
 import {
   CTA,
   TextLink,
@@ -79,15 +84,7 @@ export function ServiceDetail({
           title="Explore a relevant example."
         />
         <div className="grid-2">
-          <ProjectCard
-            project={
-              s.slug === "business-optimization"
-                ? projects[1]
-                : s.slug === "ai-automation"
-                  ? projects[2]
-                  : projects[0]
-            }
-          />
+          <ProjectCard project={projectBySlug(s.relatedProject)!} />
           <div>
             <h3>Start with the problem, not a technology.</h3>
             <p className="lead">
@@ -110,7 +107,7 @@ export function IndustryDetail({
 }: {
   industry: (typeof industries)[number];
 }) {
-  const project = projects.find((p) => p.slug === i.project)!;
+  const project = projectBySlug(i.project)!;
   return (
     <>
       <section className="inner-hero">
@@ -145,21 +142,20 @@ export function IndustryDetail({
             </p>
           </div>
           <div className="list-rows">
-            {i.problems.map((p, j) => (
-              <div className="list-row" key={p}>
-                <h3>{p}</h3>
-                <p>
-                  {
-                    [
-                      "Information is scattered across different channels.",
-                      "Manual handovers make coordination harder.",
-                      "Repeated work and inconsistent records reduce visibility.",
-                      "Teams need a clearer way to track operational progress.",
-                    ][j]
-                  }
-                </p>
-              </div>
-            ))}
+            {i.problems.map((problem) => {
+              const related = serviceBySlug(problem.relatedServiceSlug);
+              return (
+                <div className="list-row" key={problem.title}>
+                  <h3>{problem.title}</h3>
+                  <div>
+                    <p>{problem.description}</p>
+                    <TextLink href={"/solutions/" + related.slug}>
+                      {related.name}
+                    </TextLink>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </Section>
@@ -169,7 +165,10 @@ export function IndustryDetail({
           title="From disconnected tasks to a shared workflow."
           description="Illustrative future-state process. Exact integrations and controls depend on your business."
         />
-        <WorkflowComparison before={i.problems} after={i.solutions} />
+        <WorkflowComparison
+          before={i.problems.map((problem) => problem.title)}
+          after={i.solutions.map((solution) => solution.title)}
+        />
       </Section>
       <Section tone="paper">
         <SectionHeading
@@ -177,16 +176,20 @@ export function IndustryDetail({
           title="Connect what works. Build what is missing."
         />
         <div className="list-rows">
-          {i.solutions.map((s, j) => (
-            <div className="list-row" key={s}>
-              <h3>{s}</h3>
-              <TextLink
-                href={"/solutions/" + services[j % services.length].slug}
-              >
-                Explore {services[j % services.length].name.toLowerCase()}
-              </TextLink>
-            </div>
-          ))}
+          {i.solutions.map((solution) => {
+            const service = serviceBySlug(solution.serviceSlug);
+            return (
+              <div className="list-row" key={solution.title}>
+                <h3>{solution.title}</h3>
+                <div>
+                  <p>{solution.description}</p>
+                  <TextLink href={"/solutions/" + service.slug}>
+                    Explore {service.name.toLowerCase()}
+                  </TextLink>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Section>
       <Section>
@@ -196,8 +199,8 @@ export function IndustryDetail({
           <div>
             <h3>Designed around daily operations.</h3>
             <p className="lead">
-              Start with a focused discussion about the part of your workflow
-              that needs to improve.
+              {project.classification} Start with a focused discussion about the
+              part of your workflow that needs to improve.
             </p>
             <div className="actions">
               <CTA />

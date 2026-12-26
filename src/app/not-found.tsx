@@ -1,12 +1,26 @@
 import { CTA, Section } from "@/components/editorial/Shared";
+import { ogImages, pageMetadata } from "@/lib/seo";
+
+export const metadata = {
+  ...pageMetadata(
+    "Page not found",
+    "The requested Quantara Labs page is not available.",
+    "/404",
+    ogImages.home,
+  ),
+  title: {
+    absolute: "Page not found | Quantara Labs",
+  },
+  robots: { index: false, follow: true },
+};
+
 export default function NotFound() {
   return (
     <Section>
       <div
         style={{ minHeight: "40vh", display: "grid", alignContent: "center" }}
       >
-        <span className="eyebrow">Page not found · 404</span>
-        <h1>Let’s get you back on track.</h1>
+        <h1>Page not found.</h1>
         <p className="lead">
           The page you requested has moved or isn’t available.
         </p>

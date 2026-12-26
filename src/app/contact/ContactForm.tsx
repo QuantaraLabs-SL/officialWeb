@@ -4,6 +4,7 @@ import emailjs from "@emailjs/browser";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { emailjsConfig } from "./config";
+import { isEmailjsConfigured } from "@/lib/emailjs";
 import { site, services } from "@/content/site";
 type Fields = {
   name: string;
@@ -74,11 +75,7 @@ export default function ContactForm() {
       setMessage("Please check the highlighted fields.");
       return;
     }
-    if (
-      !emailjsConfig.serviceId ||
-      !emailjsConfig.templateId ||
-      !emailjsConfig.publicKey
-    ) {
+    if (!isEmailjsConfigured(emailjsConfig)) {
       setState("error");
       setMessage(
         "Online enquiry delivery is not configured. Please email or message us directly using the contact details on this page.",
@@ -186,7 +183,12 @@ export default function ContactForm() {
     </div>
   );
   return (
-    <form className="form-card" noValidate onSubmit={submit}>
+    <form
+      className="form-card"
+      noValidate
+      onSubmit={submit}
+      aria-busy={state === "sending"}
+    >
       <h2>Request a discovery call</h2>
       {state === "error" && (
         <div
@@ -250,7 +252,7 @@ export default function ContactForm() {
           </button>
           <p style={{ fontSize: 12 }}>
             Your details are used to respond to your enquiry. See our{" "}
-            <Link style={{ color: "#1B4B8F" }} href="/privacy">
+            <Link className="text-link" href="/privacy">
               privacy notice
             </Link>
             . Please avoid sharing confidential business data.
@@ -261,6 +263,15 @@ export default function ContactForm() {
         Prefer direct contact?{" "}
         <a className="text-link" href={"mailto:" + site.email}>
           Email us
+        </a>{" "}
+        or{" "}
+        <a
+          className="text-link"
+          href={site.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          message us on WhatsApp
         </a>
         .
       </p>

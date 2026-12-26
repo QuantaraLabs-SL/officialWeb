@@ -1,8 +1,9 @@
 "use client";
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { emailjsConfig } from "./config";
+import { isEmailjsConfigured } from "@/lib/emailjs";
 import { site } from "@/content/site";
 
 const channels = [
@@ -12,58 +13,124 @@ const channels = [
   "Content Marketing",
   "None yet",
 ];
+
+type Fields = {
+  name: string;
+  business: string;
+  industry: string;
+  website: string;
+  budget: string;
+  goal: string;
+  message: string;
+  email: string;
+  phone: string;
+};
+
+const initial: Fields = {
+  name: "",
+  business: "",
+  industry: "",
+  website: "",
+  budget: "",
+  goal: "",
+  message: "",
+  email: "",
+  phone: "",
+};
+
+type Errors = Partial<Record<keyof Fields | "channels", string>>;
+
+function validate(
+  values: Fields,
+  selected: string[],
+  preference: "Email" | "WhatsApp",
+): Errors {
+  const errors: Errors = {};
+  if (values.name.trim().length < 2) errors.name = "Enter your name.";
+  if (values.business.trim().length < 2)
+    errors.business = "Enter your business name.";
+  if (!values.industry) errors.industry = "Select an industry.";
+  if (!values.goal) errors.goal = "Select your primary objective.";
+  if (values.message.trim().length < 10)
+    errors.message = "Please describe what you want to improve.";
+  if (!selected.length)
+    errors.channels = "Select your current marketing channels, or choose None yet.";
+  if (values.website.trim() && !/^https?:\/\/.+/i.test(values.website.trim()))
+    errors.website = "Enter a website URL starting with http:// or https://.";
+  if (preference === "Email") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
+      errors.email = "Enter a valid email address.";
+  } else if (values.phone.trim().length < 7) {
+    errors.phone = "Enter a WhatsApp number.";
+  }
+  return errors;
+}
+
 export function GrowthForm() {
+  const [values, setValues] = useState<Fields>(initial);
   const [selected, setSelected] = useState<string[]>([]);
   const [preference, setPreference] = useState<"Email" | "WhatsApp">("Email");
-  const [state, setState] = useState<"idle" | "sending" | "success">("idle");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [state, setState] = useState<"idle" | "sending" | "success" | "error">(
+    "idle",
+  );
+  const [message, setMessage] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
+  const result = useRef<HTMLDivElement>(null);
   const lock = useRef(false);
+
+  function change(key: keyof Fields, value: string) {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current) return;
-    setError("");
     setWhatsappUrl("");
-    if (!selected.length) {
-      setError("Select your current marketing channels, or choose None yet.");
+    const nextErrors = validate(values, selected, preference);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
+      setState("error");
+      setMessage("Please check the highlighted fields.");
+      window.setTimeout(() => result.current?.focus(), 0);
       return;
     }
-    const data = new FormData(event.currentTarget);
-    const field = (key: string) => String(data.get(key) || "").trim();
     const params = {
-      name: field("name"),
-      email: field("email"),
-      business_name: field("business"),
-      industry: field("industry"),
-      website: field("website") || "N/A",
-      budget: field("budget") || "Not decided",
+      name: values.name.trim(),
+      email: values.email.trim(),
+      business_name: values.business.trim(),
+      industry: values.industry,
+      website: values.website.trim() || "N/A",
+      budget: values.budget || "Not decided",
       marketing_channels: selected.join(", "),
-      growth_goal: field("goal"),
-      message: field("message"),
+      growth_goal: values.goal,
+      message: values.message.trim(),
       contact_preference: preference,
-      phone: field("phone"),
+      phone: values.phone.trim(),
     };
     if (preference === "WhatsApp") {
-      const message =
+      const text =
         "Hi Quantara Social, I'd like to discuss growing my business.\n\n" +
         Object.entries(params)
           .map(([key, value]) => key.replaceAll("_", " ") + ": " + value)
           .join("\n");
-      setWhatsappUrl(site.whatsapp + "?text=" + encodeURIComponent(message));
+      setWhatsappUrl(site.whatsapp + "?text=" + encodeURIComponent(text));
+      setState("idle");
+      setMessage("");
       return;
     }
-    if (
-      !emailjsConfig.serviceId ||
-      !emailjsConfig.templateId ||
-      !emailjsConfig.publicKey
-    ) {
-      setError(
+    if (!isEmailjsConfigured(emailjsConfig)) {
+      setState("error");
+      setMessage(
         "Online enquiry delivery is not configured. Please contact us directly or choose WhatsApp.",
       );
+      window.setTimeout(() => result.current?.focus(), 0);
       return;
     }
     lock.current = true;
     setState("sending");
+    setMessage("");
     try {
       await emailjs.send(
         emailjsConfig.serviceId,
@@ -72,15 +139,19 @@ export function GrowthForm() {
         emailjsConfig.publicKey,
       );
       setState("success");
+      setValues(initial);
+      setSelected([]);
     } catch {
-      setError(
+      setState("error");
+      setMessage(
         "We could not send your enquiry. Your entries have been kept; please try again or contact us directly.",
       );
-      setState("idle");
+      window.setTimeout(() => result.current?.focus(), 0);
     } finally {
       lock.current = false;
     }
   }
+
   if (state === "success")
     return (
       <div className="form-card form-success" role="status">
@@ -91,6 +162,7 @@ export function GrowthForm() {
           className="cta secondary"
           onClick={() => {
             setSelected([]);
+            setValues(initial);
             setState("idle");
           }}
         >
@@ -98,16 +170,31 @@ export function GrowthForm() {
         </button>
       </div>
     );
+
+  const fieldError = (key: keyof Errors) =>
+    errors[key] ? (
+      <span className="error-text" id={key + "-error"}>
+        {errors[key]}
+      </span>
+    ) : null;
+
   return (
-    <form className="form-card" onSubmit={submit}>
+    <form
+      className="form-card"
+      noValidate
+      onSubmit={submit}
+      aria-busy={state === "sending"}
+    >
       <h2>Discuss your growth goals</h2>
-      {error && (
+      {state === "error" && (
         <div
           role="alert"
+          tabIndex={-1}
+          ref={result}
           className="form-feedback"
           style={{ marginBottom: 20 }}
         >
-          {error}
+          {message}
         </div>
       )}
       <div className="form-grid">
@@ -116,27 +203,40 @@ export function GrowthForm() {
           <input
             id="growth-name"
             name="name"
-            required
             autoComplete="name"
             maxLength={160}
+            value={values.name}
+            onChange={(e) => change("name", e.target.value)}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "name-error" : undefined}
           />
+          {fieldError("name")}
         </div>
         <div className="field">
           <label htmlFor="growth-business">Business name *</label>
           <input
             id="growth-business"
             name="business"
-            required
             autoComplete="organization"
             maxLength={160}
+            value={values.business}
+            onChange={(e) => change("business", e.target.value)}
+            aria-invalid={Boolean(errors.business)}
+            aria-describedby={errors.business ? "business-error" : undefined}
           />
+          {fieldError("business")}
         </div>
         <div className="field">
           <label htmlFor="growth-industry">Industry *</label>
-          <select id="growth-industry" name="industry" required defaultValue="">
-            <option value="" disabled>
-              Select industry
-            </option>
+          <select
+            id="growth-industry"
+            name="industry"
+            value={values.industry}
+            onChange={(e) => change("industry", e.target.value)}
+            aria-invalid={Boolean(errors.industry)}
+            aria-describedby={errors.industry ? "industry-error" : undefined}
+          >
+            <option value="">Select industry</option>
             {[
               "Retail",
               "Logistics",
@@ -144,10 +244,11 @@ export function GrowthForm() {
               "Services",
               "E-commerce",
               "Other",
-            ].map((x) => (
-              <option key={x}>{x}</option>
+            ].map((item) => (
+              <option key={item}>{item}</option>
             ))}
           </select>
+          {fieldError("industry")}
         </div>
         <div className="field">
           <label htmlFor="growth-website">Website (optional)</label>
@@ -156,34 +257,50 @@ export function GrowthForm() {
             name="website"
             type="url"
             placeholder="https://yourbusiness.com"
+            value={values.website}
+            onChange={(e) => change("website", e.target.value)}
+            aria-invalid={Boolean(errors.website)}
+            aria-describedby={errors.website ? "website-error" : undefined}
           />
+          {fieldError("website")}
         </div>
         <div className="field">
           <label htmlFor="growth-budget">Estimated monthly budget (USD)</label>
-          <select id="growth-budget" name="budget" defaultValue="">
+          <select
+            id="growth-budget"
+            name="budget"
+            value={values.budget}
+            onChange={(e) => change("budget", e.target.value)}
+          >
             <option value="">Not decided</option>
             {["Under $500", "$500 - $2,000", "$2,000 - $5,000", "$5,000+"].map(
-              (x) => (
-                <option key={x}>{x}</option>
+              (item) => (
+                <option key={item}>{item}</option>
               ),
             )}
           </select>
         </div>
         <div className="field">
           <label htmlFor="growth-goal">Primary objective *</label>
-          <select id="growth-goal" name="goal" required defaultValue="">
-            <option value="" disabled>
-              Select your goal
-            </option>
+          <select
+            id="growth-goal"
+            name="goal"
+            value={values.goal}
+            onChange={(e) => change("goal", e.target.value)}
+            aria-invalid={Boolean(errors.goal)}
+            aria-describedby={errors.goal ? "goal-error" : undefined}
+          >
+            <option value="">Select your goal</option>
             {[
               "Brand Awareness",
               "Lead Generation",
               "Sales",
               "Customer Retention",
-            ].map((x) => (
-              <option key={x}>{x}</option>
+            ].map((item) => (
+              <option key={item}>{item}</option>
             ))}
           </select>
+          {fieldError("goal")}
         </div>
         <fieldset className="field full" style={{ border: 0, padding: 0 }}>
           <legend style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>
@@ -208,23 +325,25 @@ export function GrowthForm() {
                   }}
                   type="checkbox"
                   checked={selected.includes(channel)}
-                  onChange={() =>
+                  onChange={() => {
                     setSelected((previous) =>
                       previous.includes(channel)
-                        ? previous.filter((x) => x !== channel)
+                        ? previous.filter((item) => item !== channel)
                         : channel === "None yet"
                           ? [channel]
                           : [
-                              ...previous.filter((x) => x !== "None yet"),
+                              ...previous.filter((item) => item !== "None yet"),
                               channel,
                             ],
-                    )
-                  }
+                    );
+                    setErrors((current) => ({ ...current, channels: undefined }));
+                  }}
                 />
                 {channel}
               </label>
             ))}
           </div>
+          {fieldError("channels")}
         </fieldset>
         <div className="field full">
           <label htmlFor="growth-message">
@@ -234,9 +353,13 @@ export function GrowthForm() {
             id="growth-message"
             name="message"
             rows={4}
-            required
             maxLength={2000}
+            value={values.message}
+            onChange={(e) => change("message", e.target.value)}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "message-error" : undefined}
           />
+          {fieldError("message")}
         </div>
         <div className="field">
           <label htmlFor="growth-preference">Preferred contact method</label>
@@ -260,8 +383,12 @@ export function GrowthForm() {
               name="email"
               type="email"
               autoComplete="email"
-              required
+              value={values.email}
+              onChange={(e) => change("email", e.target.value)}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
             />
+            {fieldError("email")}
           </div>
         ) : (
           <div className="field">
@@ -271,8 +398,12 @@ export function GrowthForm() {
               name="phone"
               type="tel"
               autoComplete="tel"
-              required
+              value={values.phone}
+              onChange={(e) => change("phone", e.target.value)}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? "phone-error" : undefined}
             />
+            {fieldError("phone")}
           </div>
         )}
         <div className="field full">
@@ -308,6 +439,19 @@ export function GrowthForm() {
             Your details are used to respond to your enquiry. Read our{" "}
             <a href="/privacy" className="text-link">
               privacy notice
+            </a>
+            . Prefer direct contact?{" "}
+            <a className="text-link" href={"mailto:" + site.email}>
+              Email us
+            </a>{" "}
+            or{" "}
+            <a
+              className="text-link"
+              href={site.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              message us on WhatsApp
             </a>
             .
           </p>

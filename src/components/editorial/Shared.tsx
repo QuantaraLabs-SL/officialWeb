@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckSquare } from "lucide-react";
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import {
   commonFaq,
   industries,
@@ -10,6 +10,7 @@ import {
   stages,
   team,
 } from "@/content/site";
+import { InView } from "@/components/editorial/Motion";
 export function CTA({
   href = "/contact",
   children = "Book a discovery call",
@@ -137,7 +138,6 @@ export function Closing({
     <Section tone="dark">
       <div className="closing">
         <div>
-          <span className="eyebrow">Start with a conversation</span>
           <h2>{title}</h2>
           <p>{description}</p>
         </div>
@@ -155,7 +155,6 @@ export function FAQ({
     <Section>
       <div className="editorial-grid">
         <div>
-          <span className="eyebrow">Frequently asked questions</span>
           <h2>Clear answers before we talk.</h2>
         </div>
         <div className="faq-list">
@@ -225,9 +224,13 @@ export function IndustryCards() {
 }
 export function Stages({ detailed = false }: { detailed?: boolean }) {
   return (
-    <div className="stages">
+    <InView className="stages">
       {stages.map((s, i) => (
-        <article key={s.name} className="stage">
+        <article
+          key={s.name}
+          className="stage"
+          style={{ "--stage-index": i } as CSSProperties}
+        >
           <span className="mono">0{i + 1}</span>
           <h3>{s.name}</h3>
           <p>{s.text}</p>
@@ -239,7 +242,7 @@ export function Stages({ detailed = false }: { detailed?: boolean }) {
           )}
         </article>
       ))}
-    </div>
+    </InView>
   );
 }
 export function Report() {
@@ -285,110 +288,82 @@ export function Team({ compact = false }: { compact?: boolean }) {
     </div>
   );
 }
-const mockData = {
+const projectShots = {
   scms: {
-    name: "Service center",
-    nav: ["Overview", "Point of sale", "Inventory", "Customers"],
-    headline: "Daily operations",
-    metrics: [
-      ["Sales", "Overview"],
-      ["Inventory", "Stock"],
-      ["Leads", "Follow-up"],
-    ],
-    rows: [
-      ["Retail sale", "Invoice"],
-      ["Stock item", "Inventory"],
-      ["Customer enquiry", "Follow-up"],
-    ],
+    src: "/images/work/scms.png",
+    alt: "SCMS inventory screen showing stock items, quantities and low-stock status",
   },
   booking: {
-    name: "Salon booking",
-    nav: ["Calendar", "Bookings", "Staff", "Customers"],
-    headline: "Upcoming appointments",
-    metrics: [
-      ["Bookings", "Calendar"],
-      ["Team", "Assignments"],
-      ["Owner", "Overview"],
-    ],
-    rows: [
-      ["Hair appointment", "Confirmed"],
-      ["Beauty service", "Assigned"],
-      ["New booking", "Pending"],
-    ],
+    src: "/images/work/blux.png",
+    alt: "B’LUX salon owner appointments screen with bookings, assigned staff and payment status",
   },
   mento: {
-    name: "Mento",
-    nav: ["Overview", "Enquiries", "Notes", "Settings"],
-    headline: "Enquiry dashboard",
-    metrics: [
-      ["New enquiries", "Review"],
-      ["In progress", "Active"],
-      ["Follow-ups", "Track"],
-    ],
-    rows: [
-      ["New enquiry", "New"],
-      ["Student consultation", "Contacted"],
-      ["Support request", "Review"],
-    ],
+    src: "/images/work/mento.png",
+    alt: "Mento academic tutoring homepage for Sri Lankan students studying in Australia",
   },
   wedding: {
-    name: "Digital invitations",
-    nav: ["Invitation", "Event", "RSVP"],
-    headline: "Guest responses",
-    metrics: [
-      ["Event", "Details"],
-      ["Guests", "RSVP"],
-      ["Responses", "Review"],
-    ],
-    rows: [
-      ["Invitation", "Online"],
-      ["Event details", "Available"],
-      ["Guest response", "Received"],
-    ],
+    src: "/images/work/weddings.png",
+    alt: "Digital wedding invitation for Thathsarani and Dineth",
   },
 } as const;
-export function ProjectVisual({ visual }: { visual: keyof typeof mockData }) {
-  const d = mockData[visual];
+export function projectUrl(project: (typeof projects)[number]) {
+  return "url" in project ? project.url : undefined;
+}
+export function LiveProjectLink({
+  href,
+  children = "Visit live site",
+}: {
+  href: string;
+  children?: ReactNode;
+}) {
   return (
-    <div
-      className="project-visual"
-      aria-label={"Illustrative preview of " + d.name}
+    <a
+      className="text-link"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
     >
-      <div className="preview-label">
-        <span>{d.name}</span>
-        <span>Illustrative UI</span>
-      </div>
-      <div className="mock-window">
-        <div className="mock-side">
-          <b>{d.name}</b>
-          {d.nav.map((x) => (
-            <span key={x}>{x}</span>
-          ))}
-        </div>
-        <div className="mock-main">
-          <h4>{d.headline}</h4>
-          <div className="mock-stats">
-            {d.metrics.map(([l, v]) => (
-              <div key={l}>
-                {l}
-                <strong>{v}</strong>
-              </div>
-            ))}
-          </div>
-          <div className="mock-table">
-            {d.rows.map(([a, b]) => (
-              <div key={a}>
-                <span>{a}</span>
-                <span>{b}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <p className="preview-note">
-        Illustrative interface, not a production screenshot.
-      </p>
+      {children}
+      <ArrowRight size={15} aria-hidden="true" />
+    </a>
+  );
+}
+export function ProjectVisual({
+  visual,
+  href,
+}: {
+  visual: keyof typeof projectShots;
+  href?: string;
+}) {
+  const shot = projectShots[visual];
+  const image = (
+    <div className="project-visual" data-visual={visual}>
+      <Image
+        src={shot.src}
+        alt={shot.alt}
+        width={1440}
+        height={900}
+        sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 58vw"
+      />
     </div>
+  );
+  if (!href) return image;
+  if (href.startsWith("/")) {
+    return (
+      <Link className="project-visual-link" href={href}>
+        {image}
+      </Link>
+    );
+  }
+  return (
+    <a
+      className="project-visual-link"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {image}
+    </a>
   );
 }
 export function ProjectCard({
@@ -396,6 +371,7 @@ export function ProjectCard({
 }: {
   project: (typeof projects)[number];
 }) {
+  const liveUrl = projectUrl(project);
   return (
     <article className="project-card">
       <Link href={"/work/" + project.slug}>
@@ -406,7 +382,10 @@ export function ProjectCard({
         <Link href={"/work/" + project.slug}>{project.title}</Link>
       </h3>
       <p>{project.description}</p>
-      <TextLink href={"/work/" + project.slug}>View project</TextLink>
+      <div className="project-links">
+        <TextLink href={"/work/" + project.slug}>View project</TextLink>
+        {liveUrl && <LiveProjectLink href={liveUrl} />}
+      </div>
     </article>
   );
 }
@@ -418,7 +397,7 @@ export function WorkflowComparison({
   after: readonly string[];
 }) {
   return (
-    <div className="workflow-panels">
+    <InView className="workflow-panels">
       {[
         ["Before · Manual & fragmented", before],
         ["After · Coordinated & visible", after],
@@ -430,7 +409,10 @@ export function WorkflowComparison({
           <h3>{heading as string}</h3>
           <ol className="workflow-list">
             {(steps as readonly string[]).map((x, j) => (
-              <li key={x}>
+              <li
+                key={x}
+                style={{ "--step-index": j } as CSSProperties}
+              >
                 <span>0{j + 1}</span>
                 <b>{x}</b>
               </li>
@@ -438,6 +420,6 @@ export function WorkflowComparison({
           </ol>
         </div>
       ))}
-    </div>
+    </InView>
   );
 }

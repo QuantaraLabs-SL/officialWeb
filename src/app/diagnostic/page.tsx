@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import {
   PageHero,
   Section,
@@ -12,6 +12,7 @@ export const metadata = pageMetadata(
   "Business Diagnostic and process assessment",
   "Start with a free introductory discovery call and scope a business process diagnostic where useful.",
   "/diagnostic",
+  ogImages.diagnostic,
 );
 export default function Diagnostic() {
   return (

@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import {
   PageHero,
   Section,
@@ -9,6 +9,7 @@ export const metadata = pageMetadata(
   "Industries we serve",
   "Business automation and custom software for retail, distribution, service businesses and growing SMEs.",
   "/industries",
+  ogImages.retail,
 );
 export default function Industries() {
   return (

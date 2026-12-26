@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import {
   PageHero,
   Section,
@@ -12,6 +12,7 @@ export const metadata = pageMetadata(
   "About us",
   "Meet the founder-led team behind Quantara Labs, a Sri Lankan business systems and automation consultancy.",
   "/about",
+  ogImages.sme,
 );
 export default function About() {
   return (

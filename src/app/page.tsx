@@ -1,6 +1,7 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import { projects } from "@/content/site";
 import WorkflowDiagram from "@/components/editorial/WorkflowDiagram";
+import { InView } from "@/components/editorial/Motion";
 import {
   CTA,
   TextLink,
@@ -22,6 +23,7 @@ export const metadata = {
     "Business automation & custom software in Sri Lanka",
     "Quantara Labs helps growing businesses simplify operations, connect systems and develop custom software around their workflows.",
     "/",
+    ogImages.home,
   ),
   title: {
     absolute:
@@ -33,11 +35,15 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container hero-grid">
-          <div>
+          <div className="hero-copy">
             <span className="eyebrow hero-eyebrow">
               Sri Lanka & international
             </span>
-            <h1>Make your business work better.</h1>
+            <h1>
+              <span className="hero-line">Make your</span>{" "}
+              <span className="hero-line">business</span>{" "}
+              <span className="hero-line">work better.</span>
+            </h1>
             <p className="lead">
               Business automation, connected systems and custom software built
               around the way you work.
@@ -55,11 +61,10 @@ export default function Home() {
       <Section>
         <div className="editorial-grid">
           <div>
-            <span className="eyebrow">Where operations break</span>
             <h2>Growth exposes manual workarounds.</h2>
             <p className="intro-copy">
-              Growing businesses often outgrow the spreadsheets, chat threads
-              and disconnected tools that got them started.
+              Spreadsheets, chat threads and disconnected tools stop being
+              enough once more people share the same work.
             </p>
             <TextLink href="/solutions">Explore how we help</TextLink>
           </div>
@@ -103,9 +108,8 @@ export default function Home() {
       </Section>
       <Section tone="dark">
         <SectionHeading
-          label="Operational transformation"
-          title="From fragmented manual handoffs to one visible workflow."
-          description="Replace repetitive handovers with clear, trackable steps. This is an illustrative order-management workflow."
+          title="From fragmented handoffs to one visible workflow."
+          description="An illustrative order-management path: the same work, with clearer intake, ownership and visibility."
         />
         <WorkflowComparison
           before={[
@@ -124,47 +128,54 @@ export default function Home() {
       </Section>
       <Section>
         <SectionHeading
-          label="Selected work & demonstrations"
           title="Practical software built for real workflows."
-          description="Explore independent projects, internal ventures and demonstrations. Illustrative visuals show the concepts; verified screenshots can be added."
+          description="Independent projects, Quantara ventures and demonstrations, labelled by type and shown with working screenshots."
         />
-        <div className="project-main">
-          <ProjectVisual visual="scms" />
-          <div>
-            <span className="eyebrow">{projects[0].status}</span>
-            <h3>{projects[0].title}</h3>
-            <p>{projects[0].description}</p>
-            <TextLink href="/work/scms">Read system breakdown</TextLink>
+        <InView className="work-editorial work-reveal">
+          <article className="project-main">
+            <ProjectVisual visual="scms" href="/work/scms" />
+            <div>
+              <div className="mono">{projects[0].status}</div>
+              <h3>{projects[0].title}</h3>
+              <p>{projects[0].description}</p>
+              <TextLink href="/work/scms">Read system breakdown</TextLink>
+            </div>
+          </article>
+          <div className="project-pair">
+            {projects.slice(1, 3).map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
           </div>
-        </div>
-        <div className="project-pair">
-          {projects.slice(1, 3).map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
-        </div>
+          <article className="project-invite">
+            <ProjectVisual visual="wedding" href="/work/weddings" />
+            <div>
+              <div className="mono">{projects[3].status}</div>
+              <h3>{projects[3].title}</h3>
+              <p>{projects[3].description}</p>
+              <div className="project-links">
+                <TextLink href="/work/weddings">View project</TextLink>
+              </div>
+            </div>
+          </article>
+        </InView>
         <TextLink href="/work">All selected work</TextLink>
       </Section>
       <Section tone="paper">
         <SectionHeading
-          label="Capabilities"
-          title="Systems engineering tailored to how your team operates."
-          description="We combine process design, practical automation and custom software where each genuinely makes sense."
+          title="Process, automation and software, used where each fits."
+          description="We start with how the team works, then recommend the smallest useful change."
         />
         <ServicesList />
       </Section>
       <Section>
         <SectionHeading
-          label="Who we serve"
           title="Built for operational businesses in Sri Lanka and abroad."
-          description={
-            <TextLink href="/industries">Explore industries</TextLink>
-          }
+          description={<TextLink href="/industries">Explore industries</TextLink>}
         />
         <IndustryCards />
       </Section>
       <Section tone="paper">
         <SectionHeading
-          label="Our approach"
           title="Understand. Optimize. Automate. Build. Improve."
           description={
             <>
@@ -178,17 +189,17 @@ export default function Home() {
       <Section>
         <div className="grid-2">
           <div>
-            <span className="eyebrow">Discovery & Business Diagnostic</span>
-            <h2>We understand your business before recommending technology.</h2>
+            <h2>Start with a discovery call. Scope a diagnostic only if needed.</h2>
             <p className="lead">
-              Start with a free discovery call. If deeper operational analysis
-              is needed, we’ll agree a separate diagnostic engagement.
+              The discovery call is a free introductory conversation. The
+              Business Diagnostic is a separately scoped review for teams that
+              need a deeper operational assessment.
             </p>
             <div className="actions">
               <CTA />
-              <TextLink href="/diagnostic">
+              <CTA href="/diagnostic" variant="secondary">
                 Explore Business Diagnostic
-              </TextLink>
+              </CTA>
             </div>
           </div>
           <Report />
@@ -197,12 +208,11 @@ export default function Home() {
       <Section tone="paper">
         <div className="grid-2">
           <div>
-            <span className="eyebrow">Founder-led consultancy</span>
             <h2>Meet the people behind your systems.</h2>
             <p className="lead">
-              Quantara Labs is a Sri Lankan technology consultancy built around
-              business operations, practical engineering and direct
-              collaboration.
+              Quantara Labs is a founder-led Sri Lankan consultancy. You work
+              directly with the people responsible for the operational and
+              technical decisions.
             </p>
             <TextLink href="/about">About Quantara Labs</TextLink>
           </div>

@@ -1,8 +1,14 @@
-import { pageMetadata } from "@/lib/seo";
 import { InsightsIndex } from "@/components/editorial/Insights";
-export const metadata = pageMetadata(
-  "Business and technology insights",
-  "Practical guides for business owners and operations teams.",
-  "/insights",
-);
+import { ogImages, pageMetadata } from "@/lib/seo";
+
+export const metadata = {
+  ...pageMetadata(
+    "Business and technology insights",
+    "Practical guides about business operations, automation, software and technology strategy.",
+    "/insights",
+    ogImages.insights,
+  ),
+  robots: { index: false, follow: true },
+};
+
 export default InsightsIndex;

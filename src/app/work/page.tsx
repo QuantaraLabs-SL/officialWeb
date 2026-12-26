@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import { projects } from "@/content/site";
 import {
   PageHero,
@@ -10,6 +10,7 @@ export const metadata = pageMetadata(
   "Selected work and demonstrations",
   "Explore Quantara Labs ventures, independent projects and software demonstrations.",
   "/work",
+  ogImages.work,
 );
 export default function Work() {
   return (

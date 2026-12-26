@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import { stages } from "@/content/site";
 import {
   PageHero,
@@ -12,6 +12,7 @@ export const metadata = pageMetadata(
   "Our approach to business systems",
   "Understand the business, optimize processes, automate, build and improve.",
   "/approach",
+  ogImages.sme,
 );
 export default function Approach() {
   return (

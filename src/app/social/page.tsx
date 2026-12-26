@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import {
   PageHero,
   Section,
@@ -11,6 +11,7 @@ export const metadata = pageMetadata(
   "Quantara Social",
   "Growth and marketing services associated with Quantara Labs.",
   "/social",
+  ogImages.services,
 );
 export default function Social() {
   return (

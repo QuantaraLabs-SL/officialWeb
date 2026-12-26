@@ -39,18 +39,28 @@ export default function CookieConsent() {
   }
   if (!open) return null;
   return (
-    <aside className="cookie-dialog" aria-label="Cookie preferences">
+    <aside
+      className="cookie-dialog"
+      role="dialog"
+      aria-labelledby="cookie-dialog-title"
+      aria-describedby="cookie-dialog-copy"
+    >
       <button
         className="cookie-close"
-        aria-label="Close cookie preferences"
-        onClick={() => setOpen(false)}
+        type="button"
+        aria-label="Close and save essential-only preferences"
+        onClick={() => save(DEFAULT_PREFERENCES)}
       >
         <X size={18} />
       </button>
-      <h2>{details ? "Cookie preferences" : "Your privacy choices"}</h2>
-      <p>
+      <h2 id="cookie-dialog-title">
+        {details ? "Cookie preferences" : "Your privacy choices"}
+      </h2>
+      <p id="cookie-dialog-copy">
         We remember your privacy preferences locally. Optional tracking is not
-        currently enabled. Read our <Link href="/privacy">privacy notice</Link>.
+        currently enabled. Closing this notice saves essential-only preferences
+        and does not enable optional tracking. Read our{" "}
+        <Link href="/privacy">privacy notice</Link>.
       </p>
       {details && (
         <div style={{ marginTop: 15 }}>
@@ -74,18 +84,24 @@ export default function CookieConsent() {
       <div className="actions">
         <button
           className="cta primary"
+          type="button"
           onClick={() => save(details ? prefs : DEFAULT_PREFERENCES)}
         >
           {details ? "Save preferences" : "Essential only"}
         </button>
         <button
           className="cta secondary"
+          type="button"
           onClick={() => save(ALL_APPROVED_PREFERENCES)}
         >
           Accept all
         </button>
         {!details && (
-          <button className="cta secondary" onClick={() => setDetails(true)}>
+          <button
+            className="cta secondary"
+            type="button"
+            onClick={() => setDetails(true)}
+          >
             Customize
           </button>
         )}

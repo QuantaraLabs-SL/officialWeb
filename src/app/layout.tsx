@@ -27,7 +27,12 @@ export const metadata: Metadata = {
     title: "Quantara Labs — Make your business work better",
     description: site.description,
     url: "/",
-    images: ["/images/quantara-emblem.png"],
+    images: [
+      {
+        url: "/images/editorial/sme.webp",
+        alt: "Small business owners reviewing work together",
+      },
+    ],
   },
   twitter: {
     card: "summary",
@@ -63,7 +68,7 @@ export default function RootLayout({
     email: site.email,
   };
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <Header />
         <main id="main-content" tabIndex={-1}>

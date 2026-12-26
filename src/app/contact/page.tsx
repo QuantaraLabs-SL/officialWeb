@@ -1,10 +1,11 @@
 import { site } from "@/content/site";
-import { pageMetadata } from "@/lib/seo";
+import { ogImages, pageMetadata } from "@/lib/seo";
 import ContactForm from "./ContactForm";
 export const metadata = pageMetadata(
   "Contact and free discovery call",
   "Tell Quantara Labs about your business workflow or software requirements. Request a free discovery call.",
   "/contact",
+  ogImages.contact,
 );
 export default function Contact() {
   return (
