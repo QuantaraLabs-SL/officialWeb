@@ -80,7 +80,7 @@ function StatCard({
   const endVal = stat.targetNumber;
 
   const [currentVal, setCurrentVal] = useState<number>(
-    prefersReduced ? endVal : startVal
+    prefersReduced ? endVal : startVal,
   );
   const [isComplete, setIsComplete] = useState(prefersReduced ?? false);
   const animatedRef = useRef(false);
@@ -113,9 +113,11 @@ function StatCard({
   // ── Trigger once on scroll-into-view ────────────────────────────────────────
   useEffect(() => {
     if (prefersReduced) {
-      setCurrentVal(endVal);
-      setIsComplete(true);
-      return;
+      const frame = requestAnimationFrame(() => {
+        setCurrentVal(endVal);
+        setIsComplete(true);
+      });
+      return () => cancelAnimationFrame(frame);
     }
 
     const el = triggerRef.current;
@@ -128,7 +130,7 @@ function StatCard({
           observer.disconnect();
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.3 },
     );
 
     observer.observe(el);
@@ -181,8 +183,8 @@ function StatCard({
               prefersReduced
                 ? {}
                 : isComplete
-                ? { rotate: [0, 360] }
-                : { rotate: 0 }
+                  ? { rotate: [0, 360] }
+                  : { rotate: 0 }
             }
             transition={{
               duration: 0.55,
