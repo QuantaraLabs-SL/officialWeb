@@ -1,18 +1,14 @@
-import type { Metadata } from "next";
-import BlogsPageClient from "./BlogsPageClient";
+import { InsightsIndex } from "@/components/editorial/Insights";
+import { ogImages, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Blogs & Engineering Insights | Quantara Labs",
-  description:
-    "Architectural thinking for modern operations. Deep dives, post-mortems, and technical blueprints on enterprise software, automation, and AI systems.",
-  openGraph: {
-    title: "Blogs & Engineering Insights | Quantara Labs",
-    description:
-      "Deep dives, post-mortems, and technical blueprints on dismantling legacy drag, engineering bespoke enterprise software, and orchestrating pragmatic AI systems.",
-    type: "website",
-  },
+export const metadata = {
+  ...pageMetadata(
+    "Business and technology insights",
+    "Practical guides about business operations, automation, software and technology strategy.",
+    "/insights",
+    ogImages.insights,
+  ),
+  robots: { index: false, follow: true },
 };
 
-export default function BlogsPage() {
-  return <BlogsPageClient />;
-}
+export default InsightsIndex;

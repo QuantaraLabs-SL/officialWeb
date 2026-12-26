@@ -28,34 +28,34 @@ export interface CookieCategoryDetail {
 export const COOKIE_CATEGORIES: CookieCategoryDetail[] = [
   {
     id: "essential",
-    name: "Essential & Security",
+    name: "Essential preferences",
     description:
-      "Strictly necessary for system security, CSRF protection, session integrity, and remembering your privacy settings. Cannot be disabled.",
+      "Required to remember your privacy choice in this browser. Cannot be disabled.",
     required: true,
-    examples: ["Session token", "CSRF guard", "Consent state"],
+    examples: ["Local consent record", "Consent cookie"],
   },
   {
     id: "analytics",
-    name: "Telemetry & Performance",
+    name: "Analytics",
     description:
-      "Helps us measure site traffic, diagnose performance regressions, and understand how architectural dispatches are read.",
+      "Reserved for optional measurement. Analytics tracking is not currently implemented on this website.",
     required: false,
-    examples: ["Page latency", "Scroll depth", "Aggregated view counts"],
+    examples: ["Not currently used"],
   },
   {
     id: "functional",
-    name: "Functional & Preferences",
+    name: "Functional",
     description:
-      "Enables advanced interactive features, code playground settings, and tailored UI layouts across visits.",
+      "Reserved for optional convenience features. Functional tracking is not currently implemented on this website.",
     required: false,
-    examples: ["Filter selections", "Saved layout state"],
+    examples: ["Not currently used"],
   },
   {
     id: "marketing",
-    name: "Targeting & External Networks",
+    name: "Marketing",
     description:
-      "Used by trusted professional networks to measure conversion performance of our technical case studies and announcements.",
+      "Reserved for optional marketing tags. Marketing tracking is not currently implemented on this website.",
     required: false,
-    examples: ["LinkedIn Insight Tag", "Conversion trackers"],
+    examples: ["Not currently used"],
   },
 ];
